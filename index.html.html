@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Memory Match</title>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+
+<body>
+
+<div id="gameHeader">
+<h2>FOOD MEMORY MATCH</h2>
+
+<div class="stats">
+Moves: <span id="moves">0</span> | Time: <span id="timer">0</span> sec
+</div>
+
+</div>
+
+<div id="gameBoard"></div>
+
+<div id="winMessage">
+<p>You Win!</p>
+<button id="restartBtn">Play Again</button>
+</div>
+
+<audio id="matchSound" src="match.mp3"></audio>
+<audio id="wrongSound" src="wrong.mp3"></audio>
+
+<script>
+
+$(document).ready(function(){
+
+let baseEmojis=['🍔','🍕','🍩','🍟','🌮','🍉','🍇','🍓'];
+
+let cardDeck=baseEmojis.concat(baseEmojis);
+
+let firstCard=null;
+let secondCard=null;
+let lockBoard=false;
+let moves=0;
+let matchesFound=0;
+let timeElapsed=0;
+let timerInterval=null;
+let isGameStarted=false;
+
+function shuffle(array){
+return array.sort(function(){return 0.5-Math.random();});
+}
+
+function initGame(){
+
+$('#gameBoard').empty();
+$('#winMessage').hide();
+
+firstCard=null;
+secondCard=null;
+lockBoard=false;
+moves=0;
+matchesFound=0;
+timeElapsed=0;
+isGameStarted=false;
+
+clearInterval(timerInterval);
+
+$('#moves').text(moves);
+$('#timer').text(timeElapsed);
+
+cardDeck=shuffle(cardDeck);
+
+for(let i=0;i<cardDeck.length;i++){
+
+let newCard=$('<div>').addClass('card').text(cardDeck[i]);
+
+$('#gameBoard').append(newCard);
+
+}
+
+}
+
+initGame();
+
+$('#gameBoard').on('click','.card',function(){
+
+if(lockBoard) return;
+if($(this).hasClass('flipped')) return;
+
+if(!isGameStarted){
+
+isGameStarted=true;
+
+timerInterval=setInterval(function(){
+
+timeElapsed++;
+$('#timer').text(timeElapsed);
+
+},1000);
+
+}
+
+$(this).addClass('flipped');
+
+if(firstCard===null){
+
+firstCard=$(this);
+
+}else{
+
+secondCard=$(this);
+moves++;
+$('#moves').text(moves);
+
+checkMatch();
+
+}
+
+});
+
+function checkMatch(){
+
+let val1=firstCard.text();
+let val2=secondCard.text();
+
+if(val1===val2){
+
+matchesFound++;
+
+document.getElementById('matchSound').play();
+
+firstCard=null;
+secondCard=null;
+
+if(matchesFound===baseEmojis.length){
+
+clearInterval(timerInterval);
+
+setTimeout(function(){
+
+$('#winMessage').fadeIn();
+
+},500);
+
+}
+
+}else{
+
+lockBoard=true;
+
+document.getElementById('wrongSound').play();
+
+setTimeout(function(){
+
+firstCard.removeClass('flipped');
+secondCard.removeClass('flipped');
+
+firstCard=null;
+secondCard=null;
+
+lockBoard=false;
+
+},1000);
+
+}
+
+}
+
+$('#restartBtn').click(function(){
+
+initGame();
+
+});
+
+});
+
+</script>
+
+</body>
+</html>
